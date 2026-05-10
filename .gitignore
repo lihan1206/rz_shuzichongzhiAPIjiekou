@@ -1,0 +1,13 @@
+node_modules
+__pycache__
+.venv
+.idea
+.vscode
+dist
+build
+target
+.DS_Store
+.npm-cache
+backend/target
+frontend/dist
+frontend/node_modules

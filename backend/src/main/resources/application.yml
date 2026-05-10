@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: recharge-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://db:3306/recharge_api?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true}
+    username: ${SPRING_DATASOURCE_USERNAME:recharge}
+    password: ${SPRING_DATASOURCE_PASSWORD:recharge123}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: Asia/Shanghai
+  jackson:
+    time-zone: Asia/Shanghai
+    serialization:
+      write-dates-as-timestamps: false
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:3d84f5b9f0b14bc0b8bc8d34cc8aa7b6c9b8b6e1a5bc0a2d2e5c9c9f2b1a9d7f1}
+    expiration-minutes: ${APP_JWT_EXPIRATION_MINUTES:1440}
+  payment-secret: ${APP_PAYMENT_SECRET:shuzichongzhi-demo-secret}
+
+logging:
+  level:
+    root: INFO
+    com.ruanzhu.rechargeapi: INFO

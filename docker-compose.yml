@@ -1,0 +1,60 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: recharge-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: recharge_api
+      MYSQL_USER: recharge
+      MYSQL_PASSWORD: recharge123
+      TZ: Asia/Shanghai
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  backend:
+    image: recharge-backend:latest
+    build:
+      context: ./backend
+      pull: false
+    container_name: recharge-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/recharge_api?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: recharge
+      SPRING_DATASOURCE_PASSWORD: recharge123
+      APP_JWT_SECRET: 3d84f5b9f0b14bc0b8bc8d34cc8aa7b6c9b8b6e1a5bc0a2d2e5c9c9f2b1a9d7f1
+      APP_PAYMENT_SECRET: shuzichongzhi-demo-secret
+    ports:
+      - "8080:8080"
+
+  frontend:
+    image: recharge-frontend:latest
+    build:
+      context: ./frontend
+      pull: false
+    container_name: recharge-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "3000:80"
+
+volumes:
+  mysql_data:
